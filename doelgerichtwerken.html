@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leerpad Doelgericht werken · Crescendo CVO</title>
+<style>
+:root{
+  --roze:#a28790; --groen:#889a91; --paars:#4a4247;
+  --dg:#4d5554; --g:#999; --lg:#f7f8f6; --rood:#b91818;
+  --p-roze:#dacfd3; --p-groen:#ced7d2; --p-paars:#c8c6c7;
+  --o1:#4d5554; --o2:#889a91; --o3:#a28790; --o4:#5e91a5; --o5:#4a4247;
+  --t1:#e3e6e5; --t2:#dfe6e2; --t3:#ece4e7; --t4:#dde8ed; --t5:#e2dfe1;
+  --ok:#4d7a63; --okl:#e4efe9;
+  --font:'Calibri','Segoe UI','Open Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);font-weight:300;color:#111;background:var(--lg);line-height:1.6;font-size:17px}
+b,strong{font-weight:700}
+h1,h2,h3{color:var(--dg);font-weight:700;line-height:1.2;margin:0}
+button{font-family:inherit}
+.hexs{clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+aside{background:var(--dg);color:#fff;padding:26px 20px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--p-groen);font-weight:700}
+.ptitle{font-size:22px;font-weight:700;margin:6px 0 18px;line-height:1.2}
+.prog{height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--p-groen);width:0;transition:width .3s}
+.progt{font-size:13px;color:#cfd6d3;margin:6px 0 20px}
+nav.steps{display:flex;flex-direction:column;gap:2px}
+nav.steps button{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;background:none;border:0;color:#e9eceb;padding:9px 8px;border-radius:5px;cursor:pointer;font-size:15px}
+nav.steps button:hover{background:rgba(255,255,255,.07)}
+nav.steps button.cur{background:rgba(255,255,255,.13);color:#fff;font-weight:700}
+nav.steps .nh{width:30px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+nav.steps .done .nh{background:var(--ok)!important}
+nav.steps small{display:block;font-size:12px;color:#b9c2be;font-weight:300}
+.routebox{margin-top:auto;padding-top:22px;border-top:1px solid rgba(255,255,255,.15);font-size:14px}
+.routebox .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b9c2be;font-weight:700;margin-bottom:8px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.1);border-radius:6px;padding:3px}
+.seg2 button{border:0;background:none;color:#e9eceb;padding:7px 4px;border-radius:4px;cursor:pointer;font-size:13.5px}
+.seg2 button.on{background:#fff;color:var(--dg);font-weight:700}
+.savenote{font-size:12px;color:#b9c2be;margin-top:12px;line-height:1.4}
+
+main{padding:0 0 60px;min-width:0}
+.screen{display:none;max-width:860px;margin:0 auto;padding:0 32px}
+.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* STEP HERO */
+.hero{margin:0 -32px 28px;padding:44px 32px 34px;background:#fff;border-bottom:1px solid #e3e6e4;position:relative;overflow:hidden}
+.hero .deco{position:absolute;right:-30px;top:-30px;width:180px;height:206px;opacity:.12}
+.hero .kick{display:flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--g)}
+.hero .kick .pill{color:#fff;padding:3px 10px;border-radius:3px;letter-spacing:.1em}
+.hero h1{font-size:clamp(26px,3.6vw,36px);margin:10px 0 10px}
+.hero p{margin:0;font-size:18.5px;max-width:680px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:13.5px;background:var(--lg);border:1px solid #e3e6e4;padding:4px 12px;border-radius:999px}
+
+.card{background:#fff;border:1px solid #e3e6e4;border-radius:6px;padding:24px 26px;margin:18px 0}
+.card h2{font-size:21px;margin-bottom:10px}
+.card h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 8px}
+.blockhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.blockhead .ico{width:30px;height:34px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex:none}
+.blockhead h2{margin:0}
+.blockhead .t{margin-left:auto;font-size:13px;color:#777}
+
+/* MEDIA */
+.media{border-radius:6px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:4px 0 6px}
+.media iframe,.media video,.media img{width:100%;height:100%;border:0;display:block;object-fit:cover}
+.media.ph{background:repeating-linear-gradient(45deg,#f2f4f3,#f2f4f3 12px,#eceeed 12px,#eceeed 24px);border:1.5px dashed #c4cbc8;display:flex;align-items:center;justify-content:center;text-align:center;color:#666}
+.media.ph .in{max-width:420px;padding:20px}
+.media.ph .play{width:58px;height:58px;border-radius:50%;background:var(--dg);margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.media.ph b{display:block;color:var(--dg);font-size:17px}
+.media.img{aspect-ratio:auto;background:none}
+.media.img.ph{aspect-ratio:21/9}
+.caption{font-size:13.5px;color:#666}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{text-align:left;font-weight:700;color:var(--dg);padding:9px 10px;border-bottom:2px solid var(--dg);font-size:14px}
+td{padding:11px 10px;border-bottom:1px solid #e3e6e4;vertical-align:top}
+td:first-child{font-weight:700;color:var(--dg)}
+tr.vol td{background:var(--okl)}
+
+/* LISTS */
+ol.doe{counter-reset:d;list-style:none;padding:0;margin:0}
+ol.doe>li{counter-increment:d;position:relative;padding-left:40px;margin:12px 0}
+ol.doe>li::before{content:counter(d);position:absolute;left:0;top:1px;width:26px;height:26px;border:1.5px solid var(--dg);border-radius:50%;color:var(--dg);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+ul.hx{list-style:none;padding:0;margin:0}
+ul.hx li{position:relative;padding-left:22px;margin:7px 0}
+ul.hx li::before{content:"";position:absolute;left:0;top:.45em;width:11px;height:13px;background:var(--groen);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)}
+
+/* DOELENZIN */
+.zin{font-size:clamp(17px,2.1vw,21px);line-height:2.1;background:var(--lg);padding:18px 22px;border-radius:5px}
+.zin .w{font-weight:700;color:var(--dg)}
+.seg{padding:3px 8px;border-radius:3px;border-bottom:3px solid}
+.s1{background:var(--t1);border-color:var(--o1)} .s2{background:var(--t2);border-color:var(--o2)} .s3{background:var(--t3);border-color:var(--o3)} .s4{background:var(--t4);border-color:var(--o4)} .s5{background:var(--t5);border-color:var(--o5)}
+.seg.empty{color:#999;font-style:italic;font-weight:300}
+.ond{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.od{border-top:4px solid;padding:10px 11px;background:#fff;border:1px solid #e3e6e4;border-top-width:4px}
+.od .k{font-weight:700;color:var(--dg)}
+.od p{margin:2px 0 0;font-size:14px;line-height:1.4}
+.od .vv{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rood)}
+
+/* BUILDER */
+.builder{display:grid;gap:10px;margin-top:6px}
+.bf{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center}
+.bf label{font-weight:700;color:var(--dg);font-size:15px;display:flex;align-items:center;gap:8px}
+.bf label i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.bf input{font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid #cfd5d2;border-radius:4px;width:100%}
+.bf input:focus{outline:none;border-color:var(--groen);box-shadow:0 0 0 3px var(--t2)}
+.bhint{font-size:13px;color:#777;grid-column:2;margin-top:-6px}
+.warn{display:none;background:#fbf1f1;border-left:3px solid var(--rood);padding:9px 12px;font-size:14.5px;margin-top:6px}
+.warn.on{display:block}
+.check{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.check span{font-size:13px;padding:3px 10px;border-radius:999px;background:#f1f1f1;color:#777}
+.check span.ok{background:var(--okl);color:var(--ok);font-weight:700}
+
+/* TABS */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{font-size:14px;border:1px solid #cfd5d2;background:#fff;color:var(--dg);padding:6px 13px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--dg);border-color:var(--dg);color:#fff;font-weight:700}
+
+/* QUIZ */
+.quiz .q{border-top:1px solid #e3e6e4;padding:16px 0 6px}
+.quiz .q:first-of-type{border-top:0;padding-top:4px}
+.quiz .qt{font-weight:700;color:var(--dg);margin-bottom:10px}
+.quiz .opts{display:grid;gap:7px}
+.quiz .opts button{text-align:left;font-size:15.5px;padding:10px 14px;border:1px solid #cfd5d2;background:#fff;border-radius:5px;cursor:pointer;color:#111}
+.quiz .opts button:hover{background:var(--lg)}
+.quiz .opts button.goed{background:var(--okl);border-color:var(--ok);font-weight:700}
+.quiz .opts button.fout{background:#f8eded;border-color:#e2c2c2;color:#7a2d2d}
+.quiz .fb{display:none;font-size:15px;margin-top:10px;padding:10px 14px;background:var(--lg);border-radius:5px}
+.quiz .q.done .fb{display:block}
+.qscore{font-weight:700;color:var(--dg);margin-top:8px}
+
+/* KRUK */
+.krukbox{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:center}
+.legs{display:flex;gap:14px;margin-top:8px;font-size:13px;color:#555}
+.legs span::before,.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#555;margin-top:8px}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.case{border:1px solid #e3e6e4;padding:13px 15px;display:flex;flex-direction:column;border-radius:5px}
+.case .ch{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--dg);font-size:14.5px;margin-bottom:6px}
+.case dl{margin:0 0 10px;font-size:14px;flex:1}
+.case dt{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g);margin-top:5px}
+.case dd{margin:0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.choices button{font-size:13.5px;padding:6px;border:1px solid #cfd5d2;background:#fff;color:var(--dg);cursor:pointer;border-radius:3px}
+.choices button.goed{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.choices button.fout{background:#f3e3e3;border-color:#d9b5b5;color:#7a2d2d;text-decoration:line-through}
+.case .why{display:none;margin-top:8px;font-size:14px;background:var(--lg);padding:9px 11px;border-radius:4px}
+.case.done .why{display:block}
+
+/* ANALYSE */
+.an input,.an textarea{width:100%;font-family:inherit;font-size:14.5px;border:1px solid #d9dedb;border-radius:3px;padding:6px 8px;resize:vertical}
+.an td{padding:7px 6px}
+.an td.pre{font-weight:300;color:#333;font-size:14px;background:var(--lg)}
+.gaten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gat{border:1px solid #e3e6e4;padding:12px 14px;font-size:15px;border-radius:5px;cursor:pointer;transition:all .15s}
+.gat:hover{border-color:var(--groen)}
+.gat.sel{border-color:var(--ok);background:var(--okl)}
+.gat b{display:block;color:var(--dg)}
+
+/* LOGBOEK */
+.log{background:#fff;border:1px solid #e3e6e4;border-left:4px solid var(--roze);border-radius:6px;padding:20px 24px;margin:18px 0}
+.log .lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.log .lh b{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--roze)}
+.log label{display:block;font-weight:700;color:var(--dg);font-size:15px;margin:12px 0 5px}
+.log textarea{width:100%;min-height:70px;font-family:inherit;font-size:15.5px;padding:10px 12px;border:1px solid #cfd5d2;border-radius:4px;resize:vertical}
+.log textarea:focus{outline:none;border-color:var(--roze);box-shadow:0 0 0 3px var(--t3)}
+
+/* VAKGROEP */
+.vg{border-radius:6px;margin:18px 0;overflow:hidden;border:1px solid #c9d6e0}
+.vg .vh{background:var(--o4);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px}
+.vg .vh b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.vg .vh span{margin-left:auto;font-size:13px;opacity:.9}
+.vg .vb{background:#f4f8fa;padding:16px 20px}
+.vg .vb p{margin:0 0 8px}
+.vg.solo{border-color:#e3e6e4}
+.vg.solo .vh{background:#fff;color:var(--dg);border-bottom:1px solid #e3e6e4}
+.vg.solo .vb{background:#fff}
+.route-vak .only-solo,.route-solo .only-vak{display:none}
+
+/* START */
+.welcome{margin:0 -32px;padding:56px 32px 40px;background:var(--dg);color:#fff;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),0 100%)}
+.welcome h1{color:#fff;font-size:clamp(30px,4.5vw,44px);margin:10px 0 14px}
+.welcome p{max-width:620px;font-size:18.5px;color:#e9eceb;margin:0}
+.welcome .deco{position:absolute;opacity:.13}
+.promise{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}
+.promise div{background:#fff;border:1px solid #e3e6e4;border-radius:6px;padding:16px 18px}
+.promise b{display:block;color:var(--dg);font-size:17px;margin-bottom:4px}
+.promise p{margin:0;font-size:15px}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{border:2px solid #e3e6e4;background:#fff;border-radius:8px;padding:20px 22px;text-align:left;cursor:pointer;transition:all .15s;font-size:15.5px;color:#111}
+.opt:hover{border-color:var(--groen)}
+.opt.on{border-color:var(--dg);box-shadow:0 0 0 3px var(--t1)}
+.opt .ot{font-weight:700;color:var(--dg);font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.opt ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:#444}
+.clusters{display:flex;flex-wrap:wrap;gap:8px}
+.clusters button{font-size:15px;border:1.5px solid #cfd5d2;background:#fff;color:var(--dg);padding:8px 16px;border-radius:999px;cursor:pointer}
+.clusters button.on{background:var(--dg);border-color:var(--dg);color:#fff;font-weight:700}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.map div{background:#fff;border:1px solid #e3e6e4;border-radius:6px;padding:14px}
+.map .mh{width:30px;height:34px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.map b{display:block;color:var(--dg);font-size:15px;line-height:1.3}
+.map small{color:#777}
+
+/* NAV FOOTER */
+.navbar{display:flex;justify-content:space-between;align-items:center;margin:30px 0 0;padding-top:20px;border-top:1px solid #e3e6e4}
+.btn{font-size:16px;padding:12px 22px;border-radius:5px;cursor:pointer;border:1.5px solid var(--dg);background:#fff;color:var(--dg);font-weight:700}
+.btn.primary{background:var(--dg);color:#fff}
+.btn.primary:hover{background:#3f4645}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* EINDE */
+.summary{background:#fff;border:1px solid #e3e6e4;border-radius:6px;padding:28px 30px}
+.summary h2{font-size:24px}
+.sumrow{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid #e3e6e4}
+.sumrow:last-child{border-bottom:0}
+.sumrow .k{font-weight:700;color:var(--dg)}
+.sumrow .v{white-space:pre-wrap}
+.sumrow .v.empty{color:#aaa;font-style:italic}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dg);color:#fff;padding:10px 20px;border-radius:5px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+
+/* DOELHULP */
+#doelhulp{border-color:#c9d6e0}
+.dh-step{display:flex;gap:14px;padding:12px 0;border-top:1px solid #eef0ef}
+.dh-step:first-of-type{border-top:0}
+.dn{width:26px;height:26px;border-radius:50%;background:var(--o4);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.dl{font-weight:700;color:var(--dg);font-size:15px;margin-bottom:6px;display:block}
+#doelhulp textarea,#doelhulp input{width:100%;font-family:inherit;font-size:15.5px;padding:9px 12px;border:1px solid #cfd5d2;border-radius:4px}
+#doelhulp textarea:focus,#doelhulp input:focus{outline:none;border-color:var(--o4);box-shadow:0 0 0 3px var(--t4)}
+.btn.small{font-size:14.5px;padding:8px 16px;margin-top:8px}
+.dh-grid{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:8px}
+.dh-grid label{font-size:13px;color:#666;font-weight:700}
+.dh-grid input{margin-top:3px}
+.dh-an{font-size:15px;background:var(--lg);padding:10px 14px;border-radius:5px}
+.dh-an .lv{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:var(--t4);color:#2f5566;margin-left:6px}
+.dh-an .bad{color:var(--rood);font-weight:700}
+.chipsel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chipsel button{font-size:13.5px;border:1px solid #cfd5d2;background:#fff;color:var(--dg);padding:5px 12px;border-radius:999px;cursor:pointer}
+.chipsel button:hover,.chipsel button.on{background:var(--t4);border-color:var(--o4)}
+@media (max-width:900px){.dh-grid{grid-template-columns:1fr}}
+
+.menu-btn{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto}
+  nav.steps{flex-direction:row;overflow-x:auto}
+  nav.steps button{grid-template-columns:1fr;text-align:center;min-width:90px}
+  nav.steps .nh{margin:0 auto}
+  .screen{padding:0 18px}
+  .hero,.welcome{margin:0 -18px 24px;padding-left:18px;padding-right:18px}
+  .ond,.map{grid-template-columns:1fr 1fr}
+  .promise,.choose,.gaten{grid-template-columns:1fr}
+  .bf{grid-template-columns:1fr}.bhint{grid-column:1}
+  .sumrow{grid-template-columns:1fr;gap:4px}
+  .krukbox{grid-template-columns:1fr}
+}
+@media print{
+  aside,.navbar,.actions,.screen:not(#einde){display:none!important}
+  #einde{display:block!important}
+  body{background:#fff}
+  .app{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body class="route-solo">
+<div class="app">
+
+<aside>
+  <div class="brand">Crescendo CVO · Kwaliteitsvol</div>
+  <div class="ptitle">Leerpad<br>Doelgericht werken</div>
+  <div class="prog"><i id="progbar"></i></div>
+  <div class="progt" id="progtxt">Nog niet gestart</div>
+  <nav class="steps" id="stepnav"></nav>
+  <div class="routebox">
+    <div class="lbl">Jouw route</div>
+    <div class="seg2"><button data-route="solo">Alleen</button><button data-route="vak">Met vakgroep</button></div>
+    <div class="savenote">Wat je invult, wordt bewaard in deze browser op dit toestel. Je kan dus stoppen en later verdergaan. Niemand anders ziet het.</div>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ============ START ============ -->
+<section class="screen" id="start">
+  <div class="welcome">
+    <svg class="deco" style="right:-40px;top:-40px;width:250px" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#889a91"/></svg>
+    <svg class="deco" style="right:180px;top:110px;width:90px" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#a28790"/></svg>
+    <div class="brand">SILVER-leerpad · Bouwsteen Kwaliteitsvol</div>
+    <h1>Van stukjes naar het volledige doel</h1>
+    <p>Cursisten die weten waar ze naartoe werken, zien hun eigen vooruitgang, voelen dat ze het kunnen en durven meer zelf te doen. Dat begint bij een helder doel. In vier stappen ga je daarmee aan de slag in je eigen module.</p>
+  </div>
+
+  <div class="promise">
+    <div><b>± 2 uur, in stukjes</b><p>Vier stappen van 20 à 40 minuten, gespreid over zes à acht weken. Je pauzeert wanneer je wil.</p></div>
+    <div><b>Over jouw les</b><p>Geen theorie vooraf. Elke stap eindigt met iets wat je in je eigen module verandert.</p></div>
+    <div><b>Niemand beoordeelt je</b><p>De zelftoetsen zijn voor jezelf. Wat je deelt, kies je zelf.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--dg)">1</span><h2>Hoe doorloop je het leerpad?</h2></div>
+    <div class="choose">
+      <button class="opt" data-route="solo">
+        <div class="ot">Alleen, op mijn eigen tempo</div>
+        Je doorloopt de vier stappen wanneer het jou past.
+        <ul><li>Je werkt met je eigen module</li><li>Delen in Teams kan, als je wil</li></ul>
+      </button>
+      <button class="opt" data-route="vak">
+        <div class="ot">Samen met mijn vakgroep</div>
+        Iedereen doet de stappen zelf. Op drie vakgroepvergaderingen leg je ze 30 minuten naast elkaar.
+        <ul><li>Bij elke stap zie je wat je meebrengt</li><li>De vakgroepvoorzitter leidt het gesprek</li></ul>
+      </button>
+    </div>
+    <p class="caption" style="margin:10px 0 0">Je kan dit later nog wijzigen, onderaan in het menu.</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--dg)">2</span><h2>In welke cluster geef je les?</h2></div>
+    <p style="margin-top:0">Dan tonen we de voorbeelden uit jouw vakgebied.</p>
+    <div class="clusters" id="clusterpick"></div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--dg)">3</span><h2>Wat je onderweg doet</h2></div>
+    <div class="map">
+      <div><span class="mh hexs" style="background:var(--roze)">1</span><small>Inspireren · 20 min</small><b>Bied ik het volledige doel aan, of stukjes?</b></div>
+      <div><span class="mh hexs" style="background:var(--groen)">2</span><small>Leren · 40 min</small><b>Wat maakt een doel volledig?</b></div>
+      <div><span class="mh hexs" style="background:var(--groen)">3</span><small>Leren · 30 min</small><b>Staat de kruk stevig?</b></div>
+      <div><span class="mh hexs" style="background:var(--paars)">4</span><small>Verankeren · 1 les + 20 min</small><b>Werkt mijn cursist zelf met het doel?</b></div>
+    </div>
+    <p class="caption" style="margin-top:12px">Op het einde krijg je een overzicht van je doel, je aanpassing en je afspraak, om af te drukken of te delen.</p>
+  </div>
+
+  <div class="navbar"><span></span><button class="btn primary" data-go="s1">Start met stap 1 →</button></div>
+</section>
+
+<!-- ============ STAP 1 ============ -->
+<section class="screen" id="s1">
+  <div class="hero">
+    <svg class="deco" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#a28790"/></svg>
+    <div class="kick"><span class="pill" style="background:var(--roze)">Stap 1 · Inspireren</span>20 minuten</div>
+    <h1>Bied ik het volledige doel aan, of stukjes ervan?</h1>
+    <p>Een cursist die alleen stukjes hoort, weet niet waar hij naartoe werkt. Wie het volledige doel kent, ziet zijn eigen vooruitgang en kan zichzelf bijsturen. Hoe bied jij je doelen vandaag aan?</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--roze)">▶</span><h2>Kijk</h2><span class="t">± 2 minuten</span></div>
+    <div data-media="s1video"></div>
+    <p class="caption">Twee lesgevers starten dezelfde les: de ene met een onderwerp, de andere met een volledig doel. Let op wat de cursist weet na de eerste minuut.</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--roze)">≡</span><h2>Eén doel, drie versies in de klas</h2></div>
+    <div id="s1table"></div>
+    <p>De middelste versie komt in de praktijk het meest voor. Ze is niet fout, maar als ze nergens uitmondt in het volledige doel, oefent de cursist alleen de stukjes.</p>
+  </div>
+
+  <div class="card quiz" data-quiz="s1">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--roze)">?</span><h2>Zelftoets</h2><span class="t">2 vragen · voor jezelf</span></div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--roze)">✎</span><h2>Doe</h2></div>
+    <ol class="doe">
+      <li>Kies één leerplandoel uit een module die je nu geeft, liefst een vaardigheid en geen kennisdoel.</li>
+      <li>Zoek op hoe dat doel vandaag in je lessen verschijnt: in je cursus, op je dia's, in je opdrachten.</li>
+      <li>Beantwoord in je logboek: bied je het volledige doel aan, of alleen stukjes? Komen de stukjes ergens samen?</li>
+    </ol>
+  </div>
+
+  <div class="log">
+    <div class="lh"><b>Mijn logboek · stap 1</b></div>
+    <label for="l_module">Mijn module en het leerplandoel dat ik kies</label>
+    <textarea id="l_module" data-store placeholder="Bv. Constructielasser, module Hoeknaadlassen · De cursist voert hoeklassen uit in verschillende posities."></textarea>
+    <label for="l_stukjes">Hoe verschijnt dat doel vandaag in mijn lessen?</label>
+    <textarea id="l_stukjes" data-store placeholder="Volledig, of in stukjes? Komen ze ergens samen?"></textarea>
+  </div>
+
+  <div class="vg only-vak"><div class="vh"><b>Voor de vakgroep</b><span>geen apart moment</span></div>
+    <div class="vb"><p>Spreek af dat iedereen een doel kiest uit een module van dezelfde opleiding. Dan kan je na stap 2 vergelijken.</p></div></div>
+
+  <div class="navbar"><button class="btn" data-go="start">← Start</button><button class="btn primary" data-go="s2" data-complete="s1">Stap 1 afgerond · naar stap 2 →</button></div>
+</section>
+
+<!-- ============ STAP 2 ============ -->
+<section class="screen" id="s2">
+  <div class="hero">
+    <svg class="deco" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#889a91"/></svg>
+    <div class="kick"><span class="pill" style="background:var(--groen)">Stap 2 · Leren</span>40 minuten</div>
+    <h1>Wat maakt een doel volledig?</h1>
+    <p>Een volledig doel heeft vijf onderdelen. Je bouwt er zelf een, voor het doel dat je in stap 1 koos.</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">≡</span><h2>De doelenzin</h2></div>
+    <div class="zin"><span class="w">De cursist kan</span> <span class="seg s4">met hoeveel hulp</span> <span class="seg s2">wat</span> <span class="seg s1">werkwoord</span> <span class="seg s3">in welke situatie</span>. <span class="w">Goed genoeg is:</span> <span class="seg s5">de grens</span>.</div>
+    <p class="caption" style="margin:8px 0 0">Zo voldoet elk doel aan de huisregels: het begint met <i>De cursist kan</i>, heeft één werkwoord dat je kan zien en evalueren, en staat in een context.</p>
+    <div class="ond">
+      <div class="od" style="border-top-color:var(--o1)"><div class="k">1 · Werkwoord</div><p>Eén werkwoord dat je kan zien en evalueren. Op welk niveau?</p></div>
+      <div class="od" style="border-top-color:var(--o2)"><div class="k">2 · Inhoud</div><p>Wat precies, afgebakend?</p></div>
+      <div class="od" style="border-top-color:var(--o3)"><div class="k">3 · Situatie</div><p>In welke context? Hoe dicht bij de praktijk?</p><span class="vv">vaak vergeten</span></div>
+      <div class="od" style="border-top-color:var(--o4)"><div class="k">4 · Zelfstandigheid</div><p>Voorgedaan, begeleid, met hulpmiddel, alleen?</p><span class="vv">vaak vergeten</span></div>
+      <div class="od" style="border-top-color:var(--o5)"><div class="k">5 · Niveau</div><p>Wanneer is het goed genoeg? Welke grens?</p><span class="vv">vaak vergeten</span></div>
+    </div>
+    <p class="caption" style="margin:12px 0 0">Onderdeel 3, 4 en 5 worden het vaakst vergeten, en net die geven je cursist houvast: hij weet waar hij het moet kunnen, hoeveel hulp hij nog krijgt en wanneer het goed is.</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">◎</span><h2>Voorbeelden</h2></div>
+    <div class="tabs" id="s2tabs"></div>
+    <div id="s2example"></div>
+    <div class="legend"><span style="--c:var(--o1)">Werkwoord</span><span style="--c:var(--o2)">Inhoud</span><span style="--c:var(--o3)">Situatie</span><span style="--c:var(--o4)">Zelfstandigheid</span><span style="--c:var(--o5)">Niveau</span></div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">▣</span><h2>Beeld: van leerplan naar doelenzin</h2></div>
+    <div data-media="s2beeld" data-kind="img"></div>
+    <p class="caption">Ruimte voor een infographic of een foto van een doelenzin op het bord, in een echte les.</p>
+  </div>
+
+  <div class="card" id="doelhulp">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--o4)">⚙</span><h2>Doelhulp · van leerplandoel naar lesdoel</h2><span class="t">± 5 minuten</span></div>
+    <p style="margin-top:0">Plak een leerplandoel. De doelhulp haalt er het werkwoord en de inhoud uit, en controleert het niveau. Situatie, hulp en grens kies jij: dat weet alleen wie de module geeft.</p>
+    <div class="dh-step"><span class="dn">1</span><div style="flex:1">
+      <label class="dl" for="dh_in">Leerplandoel</label>
+      <textarea id="dh_in" data-store rows="2" placeholder="Bv. De cursist voert hoeklassen uit in verschillende posities."></textarea>
+      <button class="btn small" id="dh_go" type="button">Analyseer dit doel</button>
+    </div></div>
+    <div id="dh_res" style="display:none">
+      <div class="dh-step"><span class="dn">2</span><div style="flex:1">
+        <div class="dl">Werkwoord en inhoud</div>
+        <div id="dh_analyse" class="dh-an"></div>
+        <div class="dh-grid">
+          <label>Werkwoord<input id="dh_ww" placeholder="lassen"></label>
+          <label>Inhoud<input id="dh_wat" placeholder="een hoeklas in PB-positie"></label>
+        </div>
+        <div id="dh_sug" class="chipsel"></div>
+      </div></div>
+      <div class="dh-step"><span class="dn">3</span><div style="flex:1">
+        <div class="dl">In welke situatie?</div>
+        <div class="chipsel" data-target="dh_sit">
+          <button type="button">in een gesimuleerde oefening</button><button type="button">aan de hand van een realistische casus</button><button type="button">in de echte praktijk of werkplaats</button><button type="button">in een nieuwe, onbekende situatie</button>
+        </div>
+        <input id="dh_sit" placeholder="Of beschrijf het zelf, zo concreet mogelijk">
+      </div></div>
+      <div class="dh-step"><span class="dn">4</span><div style="flex:1">
+        <div class="dl">Met hoeveel hulp?</div>
+        <div class="chipsel" data-target="dh_hulp">
+          <button type="button">na een demonstratie, met begeleiding</button><button type="button">met een stappenplan</button><button type="button">zelfstandig</button><button type="button">zelfstandig en zonder hulpmiddel</button>
+        </div>
+        <input id="dh_hulp" placeholder="Of beschrijf het zelf">
+        <div class="caption">Tip: vroeg in de module meer hulp, op het einde zelfstandig. Bij de evaluatie geldt het einddoel.</div>
+      </div></div>
+      <div class="dh-step"><span class="dn">5</span><div style="flex:1">
+        <div class="dl">Wanneer is het goed genoeg?</div>
+        <input id="dh_grens" placeholder="Bv. doorgelast over de volle lengte, keelhoogte 4 mm">
+        <div class="caption">Denk aan wat je ziet als het lukt: een aantal, een tijd, een tolerantie, een kwaliteitsnorm, hoeveel fouten mogen.</div>
+      </div></div>
+      <div class="dl" style="margin-top:14px">Jouw lesdoel</div>
+      <div class="zin" id="dh_out"></div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn primary small" id="dh_take" type="button">Neem over in mijn doelenzin ↓</button>
+        <button class="btn small" id="dh_ai" type="button">Vraag een voorstel aan Copilot</button>
+      </div>
+      <div class="caption" id="dh_aihint" style="display:none;margin-top:8px">De vraag staat klaar op je klembord. Open Copilot Chat in Microsoft 365, plak ze en kijk het voorstel kritisch na: de normen in je vak kent alleen jij.</div>
+    </div>
+  </div>
+
+  <div class="card quiz" data-quiz="s2">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">?</span><h2>Zelftoets</h2><span class="t">3 vragen · voor jezelf</span></div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">✎</span><h2>Bouw je eigen doelenzin</h2></div>
+    <p style="margin-top:0">Vul de vijf onderdelen in voor het doel uit stap 1. Je zin verschijnt meteen hieronder.</p>
+    <div class="builder">
+      <div class="bf"><label><i style="background:var(--o1)"></i>Werkwoord</label><input id="b1" data-store placeholder="lassen · maken · berekenen"></div>
+      <div class="warn" id="verbwarn">Dit werkwoord toont niet wat de cursist <b>doet</b>, en je kan het moeilijk evalueren. Vraagt het leerplan meer dan kennen? Kies een werkwoord dat je kan zien: <i>toepassen, uitvoeren, maken, berekenen, uitleggen aan</i>.</div>
+      <div class="bf"><label><i style="background:var(--o2)"></i>Inhoud</label><input id="b2" data-store placeholder="een hoeklas in PB-positie over 200 mm"></div>
+      <div class="bf"><label><i style="background:var(--o3)"></i>Situatie</label><input id="b3" data-store placeholder="op een werkpost die je zelf klaarzet"></div>
+      <div class="bf"><label><i style="background:var(--o4)"></i>Zelfstandigheid</label><input id="b4" data-store placeholder="zelfstandig · met een stappenplan · samen met een collega"></div>
+      <div class="bf"><label><i style="background:var(--o5)"></i>Goed genoeg is</label><input id="b5" data-store placeholder="doorgelast over de volle lengte, keelhoogte 4 mm"></div>
+    </div>
+    <h3>Jouw doelenzin</h3>
+    <div class="zin" id="mijnzin"></div>
+    <div class="check" id="zincheck"></div>
+    <h3>Toets aan het leerplan</h3>
+    <ul class="hx">
+      <li>Klopt je werkwoord met het niveau dat het leerplan vraagt? Vraagt het leerplan <i>toepassen</i>, dan is <i>kennen</i> te laag.</li>
+      <li>Begint je zin met <i>De cursist kan</i>, met één werkwoord, in gewone taal? Een nieuwe collega begrijpt hem zonder uitleg.</li>
+      <li>Welk onderdeel stond er vandaag nog niet in je les? Meestal is dat 4 of 5.</li>
+    </ul>
+  </div>
+
+  <div class="vg only-vak"><div class="vh"><b>Vakgroepmoment 1</b><span>na stap 2 · 30 minuten</span></div>
+    <div class="vb">
+      <p><b>Breng mee:</b> je doelenzin, afgedrukt of op je scherm.</p>
+      <p><b>Gespreksvraag:</b> hanteren we hetzelfde niveau en dezelfde grens voor vergelijkbare doelen?</p>
+      <p style="margin:0"><b>Werkvorm:</b> leg de doelenzinnen naast elkaar en vergelijk ze per onderdeel. Waar verschillen we, en is dat terecht?</p>
+    </div></div>
+  <div class="vg solo only-solo"><div class="vh"><b>Even sparren?</b></div>
+    <div class="vb"><p style="margin:0">Post je doelenzin in het Teams-kanaal <i>Doelgericht werken</i> en vraag een collega: zou een cursist begrijpen wat hij moet kunnen?</p></div></div>
+
+  <div class="navbar"><button class="btn" data-go="s1">← Stap 1</button><button class="btn primary" data-go="s3" data-complete="s2">Stap 2 afgerond · naar stap 3 →</button></div>
+</section>
+
+<!-- ============ STAP 3 ============ -->
+<section class="screen" id="s3">
+  <div class="hero">
+    <svg class="deco" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#889a91"/></svg>
+    <div class="kick"><span class="pill" style="background:var(--groen)">Stap 3 · Leren</span>30 minuten</div>
+    <h1>Staat de kruk stevig?</h1>
+    <p>Je legt je doelenzin naast je lessen en je evaluatie, en je zoekt waar ze niet op elkaar aansluiten.</p>
+  </div>
+
+  <div class="card">
+    <div class="krukbox">
+      <svg viewBox="0 0 160 150" width="110" aria-hidden="true">
+        <rect x="20" y="18" width="120" height="16" rx="8" fill="#4d5554"/>
+        <line x1="40" y1="34" x2="22" y2="138" stroke="#a28790" stroke-width="9" stroke-linecap="round"/>
+        <line x1="80" y1="34" x2="80" y2="138" stroke="#889a91" stroke-width="9" stroke-linecap="round"/>
+        <line x1="120" y1="34" x2="138" y2="138" stroke="#4a4247" stroke-width="9" stroke-linecap="round"/>
+        <line x1="32" y1="96" x2="128" y2="96" stroke="#c8c6c7" stroke-width="4"/>
+      </svg>
+      <div><b>De kruk met drie poten: doel, leeractiviteit en evaluatie.</b> Wiebelt één poot, dan wiebelt alles. Wat je beoordeelt, heeft de cursist eerst geoefend: in dezelfde situatie, met afnemende hulp en met feedback op dezelfde grens.
+        <div class="legs"><span style="--c:#a28790">Doel</span><span style="--c:#889a91">Leeractiviteit</span><span style="--c:#4a4247">Evaluatie</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">◎</span><h2>Opwarmer · Wiebelt de kruk?</h2><span class="t">10 minuten</span></div>
+    <p style="margin-top:0">De oefening van de pedagogische studiedag. Kies bij elke situatie welke poot wiebelt, of dat de kruk stevig staat.</p>
+    <div class="cases" id="cases"></div>
+    <div class="qscore" id="caseScore"></div>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">✎</span><h2>Jouw kruk</h2></div>
+    <p style="margin-top:0">Je doelenzin uit stap 2 staat al in de eerste kolom. Vul aan wat er vandaag in je les en je evaluatie gebeurt.</p>
+    <table class="an">
+      <tr><th style="width:17%">Onderdeel</th><th style="width:27%">In mijn doel</th><th>Waar wordt het geoefend?</th><th>Hoe wordt het geëvalueerd?</th></tr>
+      <tr><td>Werkwoord en inhoud</td><td class="pre" data-pre="12"></td><td><textarea id="a1o" data-store rows="2"></textarea></td><td><textarea id="a1e" data-store rows="2"></textarea></td></tr>
+      <tr><td>Situatie</td><td class="pre" data-pre="3"></td><td><textarea id="a3o" data-store rows="2"></textarea></td><td><textarea id="a3e" data-store rows="2"></textarea></td></tr>
+      <tr><td>Zelfstandigheid</td><td class="pre" data-pre="4"></td><td><textarea id="a4o" data-store rows="2"></textarea></td><td><textarea id="a4e" data-store rows="2"></textarea></td></tr>
+      <tr><td>Goed genoeg</td><td class="pre" data-pre="5"></td><td><textarea id="a5o" data-store rows="2"></textarea></td><td><textarea id="a5e" data-store rows="2"></textarea></td></tr>
+    </table>
+    <h3>Waar wiebelt jouw kruk? Klik het gat aan dat je herkent</h3>
+    <div class="gaten" id="gaten">
+      <div class="gat" data-gat="Niveau"><b>Niveau</b>Het doel vraagt toepassen, de toets vraagt reproduceren.</div>
+      <div class="gat" data-gat="Situatie"><b>Situatie</b>Geoefend in een vereenvoudigde situatie, geëvalueerd in de echte, of omgekeerd.</div>
+      <div class="gat" data-gat="Zelfstandigheid"><b>Zelfstandigheid</b>De hulp wordt nooit afgebouwd; bij de evaluatie staat de cursist er plots alleen voor.</div>
+      <div class="gat" data-gat="Grens"><b>Grens</b>Beoordeeld op iets anders dan de grens, of pas feedback op de grens bij de toets.</div>
+    </div>
+    <h3>Differentiëren zonder de lat te verlagen</h3>
+    <p style="margin:0">De grens (onderdeel 5) is voor iedereen dezelfde. De hulp (onderdeel 4) mag per cursist verschillen en afbouwen. Voor wie het doel al haalt: welk verbredingsdoel kan je aanbieden, met een moeilijkere situatie of meer zelfstandigheid?</p>
+  </div>
+
+  <div class="card quiz" data-quiz="s3">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--groen)">?</span><h2>Zelftoets</h2><span class="t">2 vragen · voor jezelf</span></div>
+  </div>
+
+  <div class="log">
+    <div class="lh"><b>Mijn logboek · stap 3</b></div>
+    <label for="l_aanpassing">Welke aanpassing voer ik de komende weken door?</label>
+    <textarea id="l_aanpassing" data-store placeholder="Klein genoeg om volgende les al te doen."></textarea>
+  </div>
+
+  <div class="vg only-vak"><div class="vh"><b>Vakgroepmoment 2</b><span>na stap 3 · 30 minuten</span></div>
+    <div class="vb">
+      <p><b>Breng mee:</b> het gat dat je vond en je aanpassing.</p>
+      <p><b>Gespreksvraag:</b> welk gat komt het vaakst terug in onze opleiding?</p>
+      <p style="margin:0"><b>Werkvorm:</b> rondje, één zin per persoon. Kies samen één gat om gezamenlijk aan te pakken. Tip: begin met de opwarmer <i>Wiebelt de kruk?</i>, samen aan tafel.</p>
+    </div></div>
+
+  <div class="navbar"><button class="btn" data-go="s2">← Stap 2</button><button class="btn primary" data-go="s4" data-complete="s3">Stap 3 afgerond · naar stap 4 →</button></div>
+</section>
+
+<!-- ============ STAP 4 ============ -->
+<section class="screen" id="s4">
+  <div class="hero">
+    <svg class="deco" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#4a4247"/></svg>
+    <div class="kick"><span class="pill" style="background:var(--paars)">Stap 4 · Verankeren</span>1 les + 20 minuten</div>
+    <h1>Werkt mijn cursist zelf met het doel?</h1>
+    <p>Je brengt je doelenzin en je aanpassing in de klas, en je laat cursisten zelf met de grens werken.</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--paars)">▶</span><h2>Kijk</h2><span class="t">± 3 minuten</span></div>
+    <div data-media="s4video"></div>
+    <p class="caption">Een collega toont hoe ze de grens zichtbaar maakt bij de start, en hoe cursisten zichzelf halverwege inschatten.</p>
+  </div>
+
+  <div class="card">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--paars)">✎</span><h2>In de klas</h2></div>
+    <table>
+      <tr><td style="width:22%">Bij de start</td><td>Toon het doel, inclusief de grens. Laat zien hoe <i>goed genoeg</i> eruitziet, met een voorbeeld of een demonstratie.</td></tr>
+      <tr><td>Halverwege</td><td>Laat cursisten zichzelf inschatten tegenover de grens: <i>waar sta je nu, wat ontbreekt nog?</i> Stuur bij waar nodig.</td></tr>
+      <tr><td>Op het einde</td><td>Vraag twee of drie cursisten wat ze moesten kunnen en hoe ze weten of het gelukt is. Klopt dat met je doelenzin?</td></tr>
+    </table>
+  </div>
+
+  <div class="card quiz" data-quiz="s4">
+    <div class="blockhead"><span class="ico hexs" style="background:var(--paars)">?</span><h2>Zelftoets</h2><span class="t">2 vragen · voor jezelf</span></div>
+  </div>
+
+  <div class="log">
+    <div class="lh"><b>Mijn logboek · stap 4</b></div>
+    <label for="l_verander">Wat veranderde ik?</label>
+    <textarea id="l_verander" data-store></textarea>
+    <label for="l_cursist">Wat zeiden of deden mijn cursisten?</label>
+    <textarea id="l_cursist" data-store></textarea>
+    <label for="l_afspraak">Mijn afspraak voor de rest van de module</label>
+    <textarea id="l_afspraak" data-store placeholder="Bv. elk vaardigheidsdoel bied ik aan als volledig doel, met de grens erbij."></textarea>
+  </div>
+
+  <div class="vg only-vak"><div class="vh"><b>Vakgroepmoment 3</b><span>na stap 4 · 30 minuten</span></div>
+    <div class="vb">
+      <p><b>Breng mee:</b> je drie zinnen uit het logboek.</p>
+      <p><b>Gespreksvraag:</b> wat zagen we bij cursisten? Welke afspraak maken we als vakgroep?</p>
+      <p style="margin:0"><b>Werkvorm:</b> rondje met de drie zinnen; één vakgroepafspraak in één zin. Die komt in het Teams-kanaal.</p>
+    </div></div>
+
+  <div class="navbar"><button class="btn" data-go="s3">← Stap 3</button><button class="btn primary" data-go="einde" data-complete="s4">Leerpad afronden →</button></div>
+</section>
+
+<!-- ============ EINDE ============ -->
+<section class="screen" id="einde">
+  <div class="hero">
+    <svg class="deco" viewBox="0 0 100 115"><polygon points="50,2 95,28 95,87 50,113 5,87 5,28" fill="#4d7a63"/></svg>
+    <div class="kick"><span class="pill" style="background:var(--ok)">Afgerond</span></div>
+    <h1>Jouw doel staat stevig</h1>
+    <p>Hier staat alles wat je onderweg invulde. Druk het af, bewaar het als PDF of deel het met je vakgroep.</p>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div class="actions">
+    <button class="btn primary" onclick="window.print()">Afdrukken of bewaren als PDF</button>
+    <button class="btn" id="copyTeams">Kopieer mijn drie zinnen voor Teams</button>
+    <button class="btn" id="resetAll">Opnieuw beginnen</button>
+  </div>
+  <div class="card" style="margin-top:28px">
+    <h2>En nu?</h2>
+    <ul class="hx">
+      <li>Pas de doelenzin toe op een tweede doel uit je module.</li>
+      <li>Wil je verder: verdieping rond feedback en evalueren volgt later in de gereedschapskist van Kwaliteitsvol.</li>
+      <li>Iets wat werkt? Lever een voorbeeld aan voor collega's uit jouw cluster.</li>
+    </ul>
+  </div>
+  <div class="navbar"><button class="btn" data-go="s4">← Stap 4</button><span></span></div>
+</section>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== MEDIA INSTELLEN =====
+   Plak hier de link van een video of afbeelding. Leeg = er verschijnt een plaatshouder.
+   Video: een embed-link (bv. https://www.youtube.com/embed/... of een Microsoft Stream-embedlink).
+   Afbeelding: een link naar een .jpg of .png.                                                     */
+var MEDIA = {
+  s1video: '',
+  s2beeld: '',
+  s4video: ''
+};
+var MEDIA_TEKST = {
+  s1video: ['Video volgt', 'Twee lesstarts naast elkaar · ± 2 min'],
+  s2beeld: ['Afbeelding volgt', 'Infographic of foto uit de praktijk'],
+  s4video: ['Video volgt', 'Een collega in de klas · ± 3 min']
+};
+
+/* ===== INHOUD ===== */
+var CLUSTERS = {
+  techniek:{naam:'Techniek', plan:'De cursist voert hoeklassen uit in verschillende posities.', stukje:'Vandaag leer je de lasposities.', z:['lassen','een hoeklas in PB-positie over 200 mm','op een werkpost die hij zelf klaarzet','zelfstandig','doorgelast over de volle lengte, keelhoogte 4 mm']},
+  nt2:{naam:'NT2', plan:'De cursist kan functioneel communiceren in alledaagse situaties.', stukje:'Vandaag leren we woorden bij de dokter.', z:['maken','een afspraak bij de dokter','aan de telefoon','zonder hulp en zonder voorbereid blaadje','de assistente moet hoogstens één keer vragen om te herhalen']},
+  aav:{naam:'AAV en Diploma Secundair', plan:'De cursist hanteert bronnen kritisch.', stukje:'Vandaag bekijken we wat een betrouwbare bron is.', z:['beoordelen','de betrouwbaarheid van drie bronnen','bij een onderwerp uit de actualiteit','zelfstandig en met een argument','het argument gaat over de bron (wie maakte ze en waarom), niet over zijn eigen mening']},
+  zorg:{naam:'Zorg en Welzijn', plan:'De cursist past hygiënische principes toe.', stukje:'Vandaag herhalen we de regels voor handhygiëne.', z:['wassen','zijn handen volgens de zes stappen','vóór en na elk contact met een zorgvrager','zonder dat het hem gevraagd wordt','alle zes stappen, elke keer']},
+  koken:{naam:'Koken', plan:'De cursist beheerst de basistechnieken.', stukje:'Vandaag leren we de snijtechnieken.', z:['snijden','een ui in brunoise','aan zijn eigen werkplek in de keuken','zelfstandig','binnen twee minuten, stukjes van ongeveer 2 mm, zonder zich te snijden']}
+};
+var CASES = [
+  ['NT2 · telefoneren bij de dokter','Kan telefonisch een afspraak maken bij de dokter.','Woordenschat van de lichaamsdelen en invuloefeningen.','Een telefoongesprek als rollenspel.','act','Het telefoneren wordt geëvalueerd, maar nooit geoefend. Woordenschat alleen brengt de cursist niet tot een gesprek.'],
+  ['Vrachtwagen · controle vóór vertrek','Voert de controle vóór vertrek zelfstandig uit.','Demonstratie, daarna zelf oefenen aan de vrachtwagen met een checklist.','Een meerkeuzetoets over de onderdelen.','eva','De cursist oefent het doen, maar wordt getest op het weten.'],
+  ['Diploma Secundair · bronnen','Beoordeelt of een bron betrouwbaar is.','Per twee bronnen vergelijken, met feedback van de lesgever.','Een nieuwe bron beoordelen met criteria die de cursist vooraf kent.','ok','Doel, oefening en evaluatie vragen hetzelfde, en de cursist kent de criteria vooraf.'],
+  ['Boekhouden · de btw','Maakt kennis met de btw.','Uitleg en oefeningen op de btw-berekening.','Een btw-aangifte invullen.','doel','“Kennismaken” zegt niet wat de cursist moet kunnen. Les en evaluatie zoeken elk een eigen richting.'],
+  ['Marokijnwerk · de naad','Werkt een naad af volgens de kwaliteitsnorm.','Veel oefenen op stalen leder.','De lesgever beoordeelt het eindwerk op zicht. De cursist kent de norm niet.','eva','De oefening klopt, maar de cursist weet niet waarop hij beoordeeld wordt. Onderdeel 5 ontbreekt: de grens.']
+];
+var QUIZ = {
+  s1:[
+    {q:'Welke zin is een volledig doel?', o:['Vandaag leer je de lasposities.','De cursist voert hoeklassen uit in verschillende posities.','De cursist kan zelfstandig een hoeklas in PB-positie over 200 mm lassen op een werkpost die hij zelf klaarzet. Goed genoeg is: doorgelast over de volle lengte.'], a:2, f:'Alleen de derde zin zegt wat de cursist doet, in welke situatie, met hoeveel hulp en wanneer het goed genoeg is.'},
+    {q:'Waarom is “Vandaag leer je de lasposities” een stukje?', o:['Het is te lang geformuleerd.','Het gaat over kennis, terwijl het leerplan een vaardigheid vraagt, en er staat geen niveau bij.','Het is te kort.'], a:1, f:'Kennis van de posities is nodig, maar het doel is dat de cursist kan lassen. Wie alleen het stukje hoort, weet niet waar hij naartoe werkt.'}
+  ],
+  s2:[
+    {q:'“De cursist kan een afspraak bij de dokter maken aan de telefoon.” Welke onderdelen ontbreken?', o:['Werkwoord en inhoud','Zelfstandigheid en de grens','Situatie'], a:1, f:'Het werkwoord, de inhoud en de situatie staan er. Maar met hoeveel hulp, en wanneer is het goed genoeg? Zonder die twee weet de cursist niet wanneer hij klaar is.'},
+    {q:'Het leerplan vraagt dat de cursist de regel van 3 toepast. Welk doel past?', o:['De cursist kent de regel van 3.','De cursist kan uitleggen wat de regel van 3 is.','De cursist kan met de regel van 3 berekenen hoeveel verf hij nodig heeft voor een muur.'], a:2, f:'Kennen en uitleggen zitten onder het niveau toepassen. Berekenen in een concrete situatie is toepassen.'},
+    {q:'Welk onderdeel laat je best ruimte voor differentiatie?', o:['De grens: voor zwakkere cursisten iets lager.','De zelfstandigheid: de hulp mag per cursist verschillen en afbouwen.','Het werkwoord: sommige cursisten moeten het alleen kennen.'], a:1, f:'De lat (de grens) blijft voor iedereen dezelfde. De weg ernaartoe, en dus de hulp, mag verschillen.'}
+  ],
+  s3:[
+    {q:'Cursisten oefenen met een stappenplan op het bord. Bij de toets is er geen stappenplan. Welk onderdeel sluit niet aan?', o:['Situatie','Zelfstandigheid','Het werkwoord'], a:1, f:'De hulp is nooit afgebouwd. Laat het stappenplan geleidelijk weg vóór de evaluatie, of evalueer met dezelfde hulp.'},
+    {q:'Een lesgever beoordeelt een presentatie vooral op spelling op de dia\'s, terwijl de grens over contact met het publiek gaat. Welke poot wiebelt?', o:['Het doel','De leeractiviteit','De evaluatie'], a:2, f:'De evaluatie meet iets anders dan de grens uit het doel. Beoordeel op wat je in het doel beloofde.'}
+  ],
+  s4:[
+    {q:'Wanneer toon je de grens aan je cursisten?', o:['Bij de start van de les of opdracht.','Pas bij de evaluatie, anders oefenen ze alleen voor de toets.','Alleen als een cursist erom vraagt.'], a:0, f:'Wie de grens vooraf kent, kan zichzelf bijsturen. Dat is geen spieken: het is weten waar je naartoe werkt.'},
+    {q:'Hoe weet je het snelst of cursisten het doel begrepen?', o:['Een schriftelijke toets na de les.','Op het einde twee of drie cursisten vragen wat ze moesten kunnen en hoe ze weten of het gelukt is.','Kijken of iedereen het blad heeft ingevuld.'], a:1, f:'Kort, in eigen woorden. Komt het antwoord in de buurt van je doelenzin, dan zat het doel er.'}
+  ]
+};
+var STEPS = [
+  {id:'start', n:'·', t:'Welkom', s:'Kies je route', c:'var(--g)'},
+  {id:'s1', n:'1', t:'Volledig of stukjes?', s:'Inspireren · 20 min', c:'var(--roze)'},
+  {id:'s2', n:'2', t:'Wat maakt een doel volledig?', s:'Leren · 40 min', c:'var(--groen)'},
+  {id:'s3', n:'3', t:'Staat de kruk stevig?', s:'Leren · 30 min', c:'var(--groen)'},
+  {id:'s4', n:'4', t:'Werkt de cursist met het doel?', s:'Verankeren · les + 20 min', c:'var(--paars)'},
+  {id:'einde', n:'✓', t:'Mijn overzicht', s:'Afdrukken en delen', c:'var(--ok)'}
+];
+
+/* ===== OPSLAG ===== */
+var KEY='crescendo-leerpad-doelgericht-v1';
+var st={route:'solo',cluster:'techniek',screen:'start',done:{},f:{},quiz:{},cases:{},gat:''};
+try{var raw=localStorage.getItem(KEY); if(raw){st=Object.assign(st,JSON.parse(raw));}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function $(s,r){return (r||document).querySelector(s);} function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');setTimeout(function(){el.classList.remove('on');},1800);}
+
+/* ===== NAVIGATIE ===== */
+function renderNav(){
+  $('#stepnav').innerHTML=STEPS.map(function(s){
+    return '<button data-go="'+s.id+'" class="'+(st.screen===s.id?'cur ':'')+(st.done[s.id]?'done':'')+'"><span class="nh hexs" style="background:'+s.c+'">'+(st.done[s.id]?'✓':s.n)+'</span><span>'+s.t+'<small>'+s.s+'</small></span></button>';
+  }).join('');
+  var n=['s1','s2','s3','s4'].filter(function(k){return st.done[k];}).length;
+  $('#progbar').style.width=(n*25)+'%';
+  $('#progtxt').textContent=n===0?'Nog geen stap afgerond':(n===4?'Alle stappen afgerond':n+' van 4 stappen afgerond');
+}
+function go(id){
+  st.screen=id; save();
+  $$('.screen').forEach(function(s){s.classList.toggle('on',s.id===id);});
+  renderNav(); window.scrollTo(0,0); var m=$('main'); if(m) m.scrollTop=0;
+  if(id==='s3') fillPre();
+  if(id==='einde') renderSummary();
+}
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]'); if(g){ var c=g.getAttribute('data-complete'); if(c){st.done[c]=true;} go(g.getAttribute('data-go')); }
+  var r=e.target.closest('[data-route]'); if(r){ setRoute(r.getAttribute('data-route')); }
+});
+function setRoute(r){
+  st.route=r; save();
+  document.body.classList.toggle('route-vak',r==='vak'); document.body.classList.toggle('route-solo',r!=='vak');
+  $$('[data-route]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-route')===r);});
+}
+
+/* ===== MEDIA ===== */
+$$('[data-media]').forEach(function(el){
+  var k=el.getAttribute('data-media'), img=el.getAttribute('data-kind')==='img', url=MEDIA[k], tx=MEDIA_TEKST[k]||['',''];
+  var d=document.createElement('div'); d.className='media'+(img?' img':'');
+  if(url){ d.innerHTML = img ? '<img src="'+esc(url)+'" alt="'+esc(tx[1])+'">' : (/\.(mp4|webm)$/i.test(url)?'<video src="'+esc(url)+'" controls></video>':'<iframe src="'+esc(url)+'" allowfullscreen allow="autoplay; encrypted-media"></iframe>'); }
+  else { d.classList.add('ph'); d.innerHTML='<div class="in"><div class="play hexs" style="border-radius:0">'+(img?'<svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="M4 18l5-5 4 4 3-3 4 4" stroke="#fff" stroke-width="2" fill="none"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg>')+'</div><b>'+tx[0]+'</b>'+tx[1]+'</div>'; }
+  el.appendChild(d);
+});
+
+/* ===== CLUSTER ===== */
+function renderClusterPick(){
+  $('#clusterpick').innerHTML=Object.keys(CLUSTERS).map(function(k){return '<button data-cl="'+k+'" class="'+(st.cluster===k?'on':'')+'">'+CLUSTERS[k].naam+'</button>';}).join('')+'<button data-cl="techniek" class="">Een andere cluster</button>';
+  $$('#clusterpick button').forEach(function(b){b.onclick=function(){st.cluster=b.getAttribute('data-cl');save();renderClusterPick();renderS1();renderS2Tabs();toast('Voorbeelden aangepast');};});
+}
+function zinHTML(z){return '<span class="w">De cursist kan</span> <span class="seg s4">'+esc(z[3])+'</span> <span class="seg s2">'+esc(z[1])+'</span> <span class="seg s1">'+esc(z[0])+'</span> <span class="seg s3">'+esc(z[2])+'</span>. <span class="w">Goed genoeg is:</span> <span class="seg s5">'+esc(z[4])+'</span>.';}
+function zinPlain(z){return 'De cursist kan '+z[3]+' '+z[1]+' '+z[0]+' '+z[2]+'. Goed genoeg is: '+z[4]+'.';}
+function setPlaceholders(){var z=(CLUSTERS[st.cluster]||CLUSTERS.techniek).z;[1,2,3,4,5].forEach(function(i){var el=document.getElementById('b'+i);if(el)el.placeholder='Bv. '+z[i-1];});}
+function renderS1(){ setPlaceholders();
+  var c=CLUSTERS[st.cluster]||CLUSTERS.techniek, z=c.z;
+  $('#s1table').innerHTML='<table><tr><th style="width:20%"></th><th>Wat de cursist hoort</th><th style="width:28%">Wat er ontbreekt</th></tr>'+
+  '<tr><td>Leerplandoel</td><td>'+esc(c.plan)+'</td><td>Te abstract voor de cursist</td></tr>'+
+  '<tr><td>Stukje</td><td>'+esc(c.stukje)+'</td><td>Een deel, zonder niveau of grens</td></tr>'+
+  '<tr class="vol"><td>Volledig doel</td><td>'+esc(zinPlain(z))+'</td><td>Niets</td></tr></table>'+
+  '<p class="caption" style="margin-top:8px">Voorbeeld uit de cluster '+esc(c.naam)+'. Kies bovenaan bij de start een andere cluster.</p>';
+}
+var tabCur=null;
+function renderS2Tabs(){
+  tabCur=st.cluster;
+  $('#s2tabs').innerHTML=Object.keys(CLUSTERS).map(function(k){return '<button data-t="'+k+'" class="'+(k===tabCur?'on':'')+'">'+CLUSTERS[k].naam+'</button>';}).join('');
+  $$('#s2tabs button').forEach(function(b){b.onclick=function(){tabCur=b.getAttribute('data-t');$$('#s2tabs button').forEach(function(x){x.classList.toggle('on',x===b);});showEx();};});
+  showEx();
+}
+function showEx(){var c=CLUSTERS[tabCur];$('#s2example').innerHTML='<p class="caption" style="margin:0 0 6px"><b>Stukje:</b> '+esc(c.plan)+'</p><div class="zin">'+zinHTML(c.z)+'</div>';}
+
+/* ===== VELDEN ===== */
+$$('[data-store]').forEach(function(el){
+  if(st.f[el.id]!=null) el.value=st.f[el.id];
+  el.addEventListener('input',function(){st.f[el.id]=el.value;save(); if(/^b\d$/.test(el.id)) renderZin();});
+});
+var ZWAK=/\b(kent|ken|kennen|weet|weten|begrijpt|begrijpen|kennismaken|kennis maken|vertrouwd|beheerst|beheersen|inzicht)\b/i;
+function renderZin(){
+  var v=[1,2,3,4,5].map(function(i){return ($('#b'+i).value||'').trim();});
+  var lbl=['werkwoord','wat','in welke situatie','met hoeveel hulp','de grens'];
+  var s=function(i){return '<span class="seg s'+(i+1)+(v[i]?'':' empty')+'">'+esc(v[i]||lbl[i])+'</span>';};
+  $('#mijnzin').innerHTML='<span class="w">De cursist kan</span> '+s(3)+' '+s(1)+' '+s(0)+' '+s(2)+'. <span class="w">Goed genoeg is:</span> '+s(4)+'.';
+  var names=['Werkwoord','Inhoud','Situatie','Zelfstandigheid','Grens'];
+  $('#zincheck').innerHTML=names.map(function(n,i){return '<span class="'+(v[i]?'ok':'')+'">'+(v[i]?'✓ ':'')+n+'</span>';}).join('');
+  $('#verbwarn').classList.toggle('on',ZWAK.test(v[0]));
+}
+function fillPre(){
+  var v=function(i){return (st.f['b'+i]||'').trim();};
+  $$('td[data-pre]').forEach(function(td){
+    var p=td.getAttribute('data-pre'), t=p==='12'?(v(2)+' '+v(1)).trim():v(+p);
+    td.innerHTML=t?esc(t):'<span style="color:#aaa;font-style:italic">nog niet ingevuld in stap 2</span>';
+  });
+}
+
+/* ===== ZELFTOETS ===== */
+$$('[data-quiz]').forEach(function(box){
+  var k=box.getAttribute('data-quiz'), qs=QUIZ[k]; st.quiz[k]=st.quiz[k]||{};
+  qs.forEach(function(q,qi){
+    var d=document.createElement('div'); d.className='q';
+    d.innerHTML='<div class="qt">'+(qi+1)+'. '+esc(q.q)+'</div><div class="opts">'+q.o.map(function(o,oi){return '<button data-oi="'+oi+'">'+esc(o)+'</button>';}).join('')+'</div><div class="fb"><b></b> '+esc(q.f)+'</div>';
+    box.appendChild(d);
+    var rec=st.quiz[k][qi];
+    function finish(first){ d.classList.add('done'); d.querySelector('.opts button[data-oi="'+q.a+'"]').classList.add('goed'); d.querySelector('.fb b').textContent=first?'Juist.':'Dat is het.'; }
+    if(rec&&rec.solved) finish(rec.first);
+    $$('.opts button',d).forEach(function(b){b.onclick=function(){
+      if(d.classList.contains('done'))return;
+      var oi=+b.getAttribute('data-oi'); st.quiz[k][qi]=st.quiz[k][qi]||{tries:0};
+      st.quiz[k][qi].tries++;
+      if(oi===q.a){st.quiz[k][qi].solved=true;st.quiz[k][qi].first=st.quiz[k][qi].tries===1;finish(st.quiz[k][qi].first);}
+      else{b.classList.add('fout');}
+      save(); score(box,k);
+    };});
+  });
+  var sc=document.createElement('div'); sc.className='qscore'; box.appendChild(sc); score(box,k);
+});
+function score(box,k){
+  var qs=QUIZ[k], r=st.quiz[k]||{}, solved=0, first=0;
+  qs.forEach(function(q,i){if(r[i]&&r[i].solved){solved++; if(r[i].first) first++;}});
+  box.querySelector('.qscore').textContent= solved===qs.length ? first+' van '+qs.length+' meteen juist.' : '';
+}
+
+/* ===== KRUK ===== */
+var LBL={doel:'Doel',act:'Leeractiviteit',eva:'Evaluatie',ok:'Staat stevig'};
+$('#cases').innerHTML=CASES.map(function(c,i){return '<div class="case" data-i="'+i+'"><div class="ch"><span>'+esc(c[0])+'</span><span>'+(i+1)+'</span></div><dl><dt>Doel</dt><dd>'+esc(c[1])+'</dd><dt>In de les</dt><dd>'+esc(c[2])+'</dd><dt>Evaluatie</dt><dd>'+esc(c[3])+'</dd></dl><div class="choices">'+['doel','act','eva','ok'].map(function(v){return '<button data-v="'+v+'">'+LBL[v]+'</button>';}).join('')+'</div><div class="why"><b></b> '+esc(c[5])+'</div></div>';}).join('');
+function caseDone(el,c){el.classList.add('done');el.querySelector('[data-v="'+c[4]+'"]').classList.add('goed');el.querySelector('.why b').textContent=c[4]==='ok'?'Staat stevig.':LBL[c[4]]+' wiebelt.';}
+$$('.case').forEach(function(el){
+  var i=+el.getAttribute('data-i'), c=CASES[i]; if(st.cases[i]&&st.cases[i].solved) caseDone(el,c);
+  $$('.choices button',el).forEach(function(b){b.onclick=function(){
+    if(el.classList.contains('done'))return; st.cases[i]=st.cases[i]||{tries:0}; st.cases[i].tries++;
+    if(b.getAttribute('data-v')===c[4]){st.cases[i].solved=true;caseDone(el,c);} else b.classList.add('fout');
+    save(); caseScore();
+  };});
+});
+function caseScore(){var s=0,f=0;CASES.forEach(function(c,i){if(st.cases[i]&&st.cases[i].solved){s++;if(st.cases[i].tries===1)f++;}});$('#caseScore').textContent=s?(s+' van '+CASES.length+' opgelost'+(s===CASES.length?' · '+f+' meteen juist':'')):'';}
+caseScore();
+$$('.gat').forEach(function(g){ if(st.gat===g.getAttribute('data-gat')) g.classList.add('sel');
+  g.onclick=function(){st.gat=(st.gat===g.getAttribute('data-gat'))?'':g.getAttribute('data-gat');save();$$('.gat').forEach(function(x){x.classList.toggle('sel',x.getAttribute('data-gat')===st.gat);});};});
+
+/* ===== OVERZICHT ===== */
+function zinTekst(){var v=[1,2,3,4,5].map(function(i){return (st.f['b'+i]||'').trim();}); if(!v.some(Boolean))return ''; return zinPlain(v);}
+function renderSummary(){
+  var rows=[['Module en leerplandoel',st.f.l_module],['Mijn doelenzin',zinTekst()],['Waar mijn kruk wiebelde',st.gat],['Mijn aanpassing',st.f.l_aanpassing],['Wat ik veranderde',st.f.l_verander],['Wat mijn cursisten zeiden',st.f.l_cursist],['Mijn afspraak',st.f.l_afspraak]];
+  var q=0,qt=0,all=0;Object.keys(QUIZ).forEach(function(k){QUIZ[k].forEach(function(x,i){all++; var r=(st.quiz[k]||{})[i]; if(r&&r.solved){qt++; if(r.first)q++;}});});
+  $('#summary').innerHTML='<h2>Mijn leerpad Doelgericht werken</h2><p class="caption" style="margin:4px 0 10px">Crescendo CVO · '+(st.route==='vak'?'doorlopen met de vakgroep':'individueel doorlopen')+' · '+new Date().toLocaleDateString('nl-BE')+'</p>'+
+    rows.map(function(r){return '<div class="sumrow"><div class="k">'+r[0]+'</div><div class="v'+(r[1]?'':' empty')+'">'+(r[1]?esc(r[1]):'niet ingevuld')+'</div></div>';}).join('')+
+    '<div class="sumrow"><div class="k">Zelftoetsen</div><div class="v">'+(qt?qt+' van '+all+' vragen beantwoord, '+q+' daarvan meteen juist':'nog geen vragen beantwoord')+'</div></div>';
+}
+$('#copyTeams').onclick=function(){
+  var t='Leerpad Doelgericht werken\n\nWat ik veranderde: '+(st.f.l_verander||'')+'\nWat mijn cursisten zeiden: '+(st.f.l_cursist||'')+'\nWat ik houd: '+(st.f.l_afspraak||'')+(zinTekst()?'\n\nMijn doelenzin: '+zinTekst():'');
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('Gekopieerd, plak het in Teams');},function(){prompt('Kopieer deze tekst:',t);});} else prompt('Kopieer deze tekst:',t);
+};
+$('#resetAll').onclick=function(){ if(confirm('Alles wat je invulde, wordt gewist op dit toestel. Doorgaan?')){try{localStorage.removeItem(KEY);}catch(e){} location.reload();} };
+
+
+/* ===== DOELHULP ===== */
+var VERBS={
+ kent:['kennen','kennis',null,1],weet:['weten','kennis',null,1],herkent:['herkennen','kennis'],benoemt:['benoemen','kennis'],beschrijft:['beschrijven','kennis'],somt:['opsommen','kennis','op'],
+ begrijpt:['begrijpen','begrip',null,1],verklaart:['verklaren','begrip'],legt:['uitleggen','begrip','uit'],vergelijkt:['vergelijken','begrip'],interpreteert:['interpreteren','begrip'],
+ past:['toepassen','toepassen','toe'],gebruikt:['gebruiken','toepassen'],berekent:['berekenen','toepassen'],voert:['uitvoeren','toepassen','uit'],maakt:['maken','toepassen'],stelt:['opstellen','toepassen','op'],
+ bereidt:['bereiden','toepassen'],schrijft:['schrijven','toepassen'],leest:['lezen','toepassen'],spreekt:['spreken','toepassen'],presenteert:['presenteren','toepassen'],installeert:['installeren','toepassen'],
+ controleert:['controleren','toepassen'],herstelt:['herstellen','toepassen'],onderhoudt:['onderhouden','toepassen'],plant:['plannen','toepassen'],organiseert:['organiseren','toepassen'],lost:['oplossen','toepassen','op'],
+ werkt:['werken','toepassen'],last:['lassen','toepassen'],snijdt:['snijden','toepassen'],zaagt:['zagen','toepassen'],monteert:['monteren','toepassen'],tekent:['tekenen','toepassen'],verzorgt:['verzorgen','toepassen'],
+ analyseert:['analyseren','analyseren'],selecteert:['selecteren','analyseren'],kiest:['kiezen','analyseren'],onderzoekt:['onderzoeken','analyseren'],
+ beoordeelt:['beoordelen','evalueren'],evalueert:['evalueren','evalueren'],reflecteert:['reflecteren','evalueren'],
+ ontwerpt:['ontwerpen','creëren'],ontwikkelt:['ontwikkelen','creëren'],
+ hanteert:['hanteren','vaag',null,1],beheerst:['beheersen','vaag',null,1],communiceert:['communiceren','vaag',null,1],functioneert:['functioneren','vaag',null,1]
+};
+var INF={}; Object.keys(VERBS).forEach(function(k){INF[VERBS[k][0]]=k;});
+var VAAG_SUG={
+ kennen:['benoemen','uitleggen','toepassen'],weten:['benoemen','uitleggen'],begrijpen:['uitleggen aan een collega','toepassen in een oefening','vergelijken'],
+ hanteren:['toepassen','gebruiken','beoordelen'],beheersen:['uitvoeren','toepassen','maken'],communiceren:['een gesprek voeren','een afspraak maken','een vraag stellen'],functioneren:['uitvoeren','samenwerken']
+};
+function analyseDoel(t){
+  var raw=t.trim().replace(/\.$/,''), words=raw.split(/\s+/), low=words.map(function(w){return w.toLowerCase().replace(/[.,;:]/g,'');});
+  var vi=-1,info=null,inf=null;
+  var kan=low.indexOf('kan');
+  if(kan>-1){ for(var i=low.length-1;i>kan;i--){ if(INF[low[i]]){vi=i;inf=low[i];info=VERBS[INF[low[i]]];break;} if(/en$/.test(low[i])&&low[i]!=='een'&&low[i].length>3){vi=i;inf=low[i];break;} } }
+  if(vi<0){ for(var j=0;j<low.length;j++){ if(VERBS[low[j]]){vi=j;info=VERBS[low[j]];inf=info[0];break;} } }
+  var rest=words.slice();
+  if(vi>-1){ rest[vi]=null; if(info&&info[2]&&kan<0){ for(var k=low.length-1;k>vi;k--){ if(low[k]===info[2]){rest[k]=null;break;} } } }
+  rest=rest.filter(function(w,i){ if(w===null)return false; var l=low[i]; return !(i<3&&(l==='de'||l==='cursist'||l==='kan')); });
+  var wat=rest.join(' ').replace(/\s+,/g,',');
+  var m2=raw.match(/\s(en|of)\s+(\S+)/i), w2=m2?m2[2].toLowerCase():'';
+  var twee=(words.filter(function(w){return VERBS[w.toLowerCase()];}).length>1) || (!!w2 && /t$/.test(w2) && ['het','dat','niet','wat','met','uit','dit','tot','toont'].indexOf(w2)<0 && kan<0);
+  return {ww:inf||'',wat:wat,niveau:info?info[1]:'',vaag:!!(info&&info[3]),twee:twee,gevonden:vi>-1};
+}
+var NIV={kennis:'onthouden',begrip:'begrijpen',toepassen:'toepassen',analyseren:'analyseren',evalueren:'evalueren',creëren:'creëren',vaag:'onduidelijk'};
+function dhOut(){
+  var v={ww:$('#dh_ww').value.trim(),wat:$('#dh_wat').value.trim(),sit:$('#dh_sit').value.trim(),hulp:$('#dh_hulp').value.trim(),grens:$('#dh_grens').value.trim()};
+  var sg=function(c,t,l){return '<span class="seg '+c+(t?'':' empty')+'">'+esc(t||l)+'</span>';};
+  $('#dh_out').innerHTML='<span class="w">De cursist kan</span> '+sg('s4',v.hulp,'met hoeveel hulp')+' '+sg('s2',v.wat,'wat')+' '+sg('s1',v.ww,'werkwoord')+' '+sg('s3',v.sit,'in welke situatie')+'. <span class="w">Goed genoeg is:</span> '+sg('s5',v.grens,'de grens')+'.';
+  return v;
+}
+$('#dh_go').onclick=function(){
+  var t=$('#dh_in').value; if(!t.trim()){toast('Plak eerst een leerplandoel');return;}
+  var a=analyseDoel(t);
+  $('#dh_ww').value=a.ww; $('#dh_wat').value=a.wat;
+  var h='';
+  if(!a.gevonden) h='Ik vond geen werkwoord dat ik ken. Vul het werkwoord en de inhoud hieronder zelf in.';
+  else{
+    h='Werkwoord: <b>'+esc(a.ww)+'</b>'+(a.niveau?'<span class="lv">niveau: '+NIV[a.niveau]+'</span>':'');
+    if(a.vaag) h+='<br><span class="bad">Dit werkwoord kan je niet zien of evalueren.</span> Wat doet de cursist precies als hij dit kan? Kies hieronder een werkwoord dat past bij het niveau van het leerplan.';
+    else h+='<br>Controleer in het leerplan of dit niveau klopt. Verlaag het niet: vraagt het leerplan toepassen, dan is kennen te laag.';
+    if(a.twee) h+='<br><span class="bad">Er staan twee werkwoorden in.</span> Misschien zijn het twee doelen. Kies er één.';
+    h+='<br>Maak de inhoud concreet: welk voorbeeld, welk product, welke opdracht?';
+  }
+  $('#dh_analyse').innerHTML=h;
+  var sug=a.vaag?(VAAG_SUG[a.ww]||['toepassen','uitvoeren','maken']):[];
+  $('#dh_sug').innerHTML=sug.length?'<span class="caption" style="align-self:center;margin-right:4px">Probeer:</span>'+sug.map(function(x){return '<button type="button">'+esc(x)+'</button>';}).join(''):'';
+  $$('#dh_sug button').forEach(function(b){b.onclick=function(){$('#dh_ww').value=b.textContent;dhOut();};});
+  $('#dh_res').style.display='block'; dhOut();
+};
+$$('#doelhulp input').forEach(function(i){i.addEventListener('input',dhOut);});
+$$('#doelhulp .chipsel[data-target]').forEach(function(g){var tg=document.getElementById(g.getAttribute('data-target'));
+  $$('button',g).forEach(function(b){b.onclick=function(){tg.value=b.textContent;$$('button',g).forEach(function(x){x.classList.toggle('on',x===b);});dhOut();};});});
+$('#dh_take').onclick=function(){
+  var v=dhOut(); var map={b1:v.ww,b2:v.wat,b3:v.sit,b4:v.hulp,b5:v.grens};
+  Object.keys(map).forEach(function(k){var el=document.getElementById(k); el.value=map[k]; st.f[k]=map[k];});
+  save(); renderZin(); document.getElementById('b1').scrollIntoView({behavior:'smooth',block:'center'}); toast('Overgenomen in je doelenzin');
+};
+$('#dh_ai').onclick=function(){
+  var v=dhOut(), cl=(CLUSTERS[st.cluster]||{}).naam||'';
+  var t='Je bent onderwijskundige in het volwassenenonderwijs (Crescendo CVO, Vlaanderen). Herschrijf dit leerplandoel tot een volledig lesdoel.\n\n'+
+   'Leerplandoel: "'+$('#dh_in').value.trim()+'"\nCluster: '+cl+'\n'+(v.sit?'Situatie die ik in gedachten heb: '+v.sit+'\n':'')+(v.hulp?'Hulp: '+v.hulp+'\n':'')+(v.grens?'Grens die ik in gedachten heb: '+v.grens+'\n':'')+
+   '\nHuisregels: het doel begint met "De cursist kan", heeft één waarneembaar en evalueerbaar werkwoord, staat in een context en is in gewone taal. Behoud het beheersingsniveau van het leerplandoel; verlaag het niet.\n'+
+   'Vorm: De cursist kan [met hoeveel hulp] [wat] [werkwoord] [in welke situatie]. Goed genoeg is: [de grens].\n\n'+
+   'Geef twee varianten: één voor vroeg in de module (met meer hulp) en één als einddoel (zelfstandig). Verzin geen vakinhoudelijke normen die je niet kan weten: zet [aan te vullen] waar een norm nodig is. Zeg bij elke variant welk onderdeel ik zelf moet nakijken.';
+  var done=function(){$('#dh_aihint').style.display='block';toast('Vraag gekopieerd');};
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){prompt('Kopieer deze vraag:',t);done();});}else{prompt('Kopieer deze vraag:',t);done();}
+};
+
+/* ===== START ===== */
+setRoute(st.route); renderClusterPick(); renderS1(); renderS2Tabs(); renderZin(); go(st.screen||'start');
+</script>
+</body>
+</html>
