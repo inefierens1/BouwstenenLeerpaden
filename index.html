@@ -93,12 +93,11 @@ footer b{color:var(--dg)}
 
 @media (max-width:900px){
   .hero{grid-template-columns:1fr}
-  .grid{grid-template-columns:1fr 1fr}
   .silver,.road{grid-template-columns:1fr 1fr}
   .road{row-gap:28px}.road::before{display:none}
   .routes{grid-template-columns:1fr}
 }
-@media (max-width:600px){.grid,.silver{grid-template-columns:1fr}}
+@media (max-width:600px){.silver{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -179,7 +178,7 @@ var BOUWSTENEN = [
   {id:'kwaliteitsvol', naam:'Kwaliteitsvol', kleur:'#B3CEC6', tekst:'#4d5554',
    focus:'Cursisten weten waar ze naartoe werken, oefenen precies dat en weten wanneer het goed genoeg is.',
    themas:[
-    {t:'Doelgericht werken', u:'Van stukjes naar het volledige doel: wat, in welke situatie, met hoeveel hulp en wanneer het goed genoeg is.', status:'on', link:'kwaliteitsvol/doelgericht-werken/'},
+    {t:'Doelgericht werken', u:'Van stukjes naar het volledige doel: wat, in welke situatie, met hoeveel hulp en wanneer het goed genoeg is.', status:'on', link:'Kwaliteitsvol/doelgerichtwerken.html'},
     {t:'Doelgericht differentiëren', u:'De lat blijft voor iedereen dezelfde. De weg ernaartoe en de hulp mogen verschillen.', status:'plan'},
     {t:'Doelgericht evalueren', u:'Evalueren wat geoefend is, met criteria die de cursist vooraf kent.', status:'plan'},
     {t:'Feedback geven', u:'Feedback op weg naar het doel: waar sta je, en wat is je volgende stap?', status:'plan'},
@@ -255,7 +254,6 @@ document.getElementById('bands').innerHTML = BOUWSTENEN.map(function(b){
     svg.appendChild(g);
   }
   var pos=[[-w/2,-1.5*r],[w/2,-1.5*r],[w,0],[w/2,1.5*r],[-w/2,1.5*r],[-w,0]];
-  var cols={kwaliteitsvol:'#B3CEC6',levensecht:'#ED6E72',betrokken:'#E2D093',zorgzaam:'#4984A5',samen:'#ACB57C',innovatief:'#B26B5D'};
   BOUWSTENEN.forEach(function(b,i){hex(cx+pos[i][0],cy+pos[i][1],b.kleur,b.naam.toUpperCase(),b.tekst,14,b.id,b.themas.some(function(t){return t.status==='on';}));});
   hex(cx,cy,'#4d5554','LEER EN|BELEEF','#fff',19,null,false);
 })();
